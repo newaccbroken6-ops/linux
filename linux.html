@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelForge | Image to C Array Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Effetto particelle sfondo */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 28px;
+            border-radius: 100px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: #00d4ff;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            color: white;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 18px;
+        }
+
+        /* Card principale */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Area upload */
+        .upload-area {
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .upload-area:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-icon i {
+            font-size: 36px;
+            color: white;
+        }
+
+        .upload-area h3 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Anteprima */
+        .preview-section {
+            padding: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .preview-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .preview-title i {
+            font-size: 24px;
+            color: #00d4ff;
+        }
+
+        .preview-title h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .image-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-info {
+            margin-top: 16px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        /* Controlli */
+        .controls-section {
+            padding: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .format-group {
+            margin-bottom: 24px;
+        }
+
+        .format-label {
+            color: white;
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .format-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .format-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 24px;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .format-btn i {
+            font-size: 14px;
+        }
+
+        .format-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .format-btn.active {
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .convert-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .convert-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Output */
+        .output-section {
+            padding: 30px;
+            display: none;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .output-header h3 {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: #4caf50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .copy-btn:hover {
+            background: rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .code-container {
+            background: #0a0a0f;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 8px;
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background: #ff5f56; }
+        .code-dot.yellow { background: #ffbd2e; }
+        .code-dot.green { background: #27c93f; }
+
+        pre {
+            padding: 20px;
+            margin: 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e4e4e7;
+            background: #0a0a0f;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+        }
+
+        /* Animazioni */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-code"></i>
+                <h1>PixelForge</h1>
+            </div>
+            <div class="badge">
+                <i class="fas fa-microchip"></i> Per Embedded & Arduino
+            </div>
+            <h2>Image to C Array<br>Converter</h2>
+            <p>Converti immagini in array C ottimizzati per display OLED, TFT e progetti embedded</p>
+        </div>
+
+        <div class="card">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Carica la tua immagine</h3>
+                <p>Trascina e rilascia o clicca per selezionare</p>
+                <div class="upload-hint">
+                    <i class="fas fa-image"></i> PNG, JPG, GIF, BMP, WebP
+                </div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="preview-section" id="previewSection">
+                <div class="preview-title">
+                    <i class="fas fa-eye"></i>
+                    <h3>Anteprima</h3>
+                </div>
+                <div class="image-preview">
+                    <img id="previewImg" alt="Anteprima immagine">
+                    <div class="image-info" id="imageInfo"></div>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="format-group">
+                    <div class="format-label">
+                        <i class="fas fa-palette"></i> Formato output
+                    </div>
+                    <div class="format-buttons">
+                        <div class="format-btn active" data-format="rgb">
+                            <i class="fas fa-fill-drip"></i> RGB (24-bit)
+                        </div>
+                        <div class="format-btn" data-format="rgba">
+                            <i class="fas fa-layer-group"></i> RGBA (32-bit)
+                        </div>
+                        <div class="format-btn" data-format="grayscale">
+                            <i class="fas fa-adjust"></i> Grayscale (8-bit)
+                        </div>
+                        <div class="format-btn" data-format="monochrome">
+                            <i class="fas fa-tachometer-alt"></i> Monochrome (1-bit)
+                        </div>
+                    </div>
+                </div>
+                <button class="convert-btn" id="convertBtn" disabled>
+                    <i class="fas fa-magic"></i>
+                    Genera Array C
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header">
+                    <h3>
+                        <i class="fas fa-code"></i>
+                        Codice C Generato
+                    </h3>
+                    <button class="copy-btn" id="copyBtn">
+                        <i class="fas fa-copy"></i>
+                        Copia negli appunti
+                    </button>
+                </div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-dot red"></div>
+                        <div class="code-dot yellow"></div>
+                        <div class="code-dot green"></div>
+                    </div>
+                    <pre id="outputCode"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <i class="fas fa-microchip"></i> Ottimizzato per Arduino, ESP32, STM32, Raspberry Pi
+        </div>
+    </div>
+
+    <script>
+        // Particelle animate
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+
+        let currentImage = null;
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewSection = document.getElementById('previewSection');
+        const previewImg = document.getElementById('previewImg');
+        const imageInfo = document.getElementById('imageInfo');
+        const convertBtn = document.getElementById('convertBtn');
+        const outputSection = document.getElementById('outputSection');
+        const outputCode = document.getElementById('outputCode');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        let currentFormat = 'rgb';
+        
+        // Formattazione formati
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFormat = btn.dataset.format;
+                if (currentImage) {
+                    convertBtn.disabled = false;
+                }
+            });
+        });
+        
+        // Upload click
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag & drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(255, 255, 255, 0.15)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files[0]) {
+                loadImage(fileInput.files[0]);
+            }
+        });
+        
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    currentImage = img;
+                    previewImg.src = e.target.result;
+                    imageInfo.innerHTML = `
+                        <span><i class="fas fa-expand"></i> ${img.width} x ${img.height} px</span>
+                        <span><i class="fas fa-file-image"></i> ${(file.size / 1024).toFixed(1)} KB</span>
+                        <span><i class="fas fa-clock"></i> ${file.type.split('/')[1].toUpperCase()}</span>
+                    `;
+                    previewSection.style.display = 'block';
+                    outputSection.style.display = 'none';
+                    convertBtn.disabled = false;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        convertBtn.addEventListener('click', () => {
+            if (!currentImage) return;
+            const array = imageToCArray(currentImage, currentFormat);
+            outputCode.textContent = array;
+            outputSection.style.display = 'block';
+            outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        
+        function imageToCArray(img, format) {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            
+            let imageData;
+            let bytesPerPixel;
+            let pixelFormat;
+            
+            switch(format) {
+                case 'rgb':
+                    const rgbData = ctx.getImageData(0, 0, img.width, img.height);
+                    imageData = new Uint8Array(img.width * img.height * 3);
+                    for (let i = 0; i < rgbData.data.length; i += 4) {
+                        imageData[i/4*3] = rgbData.data[i];
+                        imageData[i/4*3+1] = rgbData.data[i+1];
+                        imageData[i/4*3+2] = rgbData.data[i+2];
+                    }
+                    bytesPerPixel = 3;
+                    pixelFormat = 'RGB888';
+                    break;
+                case 'rgba':
+                    const rgbaData = ctx.getImageData(0, 0, img.width, img.height);
+                    imageData = new Uint8Array(rgbaData.data);
+                    bytesPerPixel = 4;
+                    pixelFormat = 'RGBA8888';
+                    break;
+                case 'grayscale':
+                    const tempData = ctx.getImageData(0, 0, img.width, img.height);
+                    imageData = new Uint8Array(img.width * img.height);
+                    for (let i = 0; i < tempData.data.length; i += 4) {
+                        const gray = Math.round(0.299 * tempData.data[i] + 0.587 * tempData.data[i+1] + 0.114 * tempData.data[i+2]);
+                        imageData[i/4] = gray;
+                    }
+                    bytesPerPixel = 1;
+                    pixelFormat = 'GRAYSCALE8';
+                    break;
+                case 'monochrome':
+                    const rgbDataMono = ctx.getImageData(0, 0, img.width, img.height);
+                    const totalPixels = img.width * img.height;
+                    const byteLength = Math.ceil(totalPixels / 8);
+                    imageData = new Uint8Array(byteLength);
+                    for (let i = 0; i < totalPixels; i++) {
+                        const r = rgbDataMono.data[i*4];
+                        const g = rgbDataMono.data[i*4+1];
+                        const b = rgbDataMono.data[i*4+2];
+                        const brightness = (r + g + b) / 3;
+                        const bit = brightness > 128 ? 1 : 0;
+                        const byteIndex = Math.floor(i / 8);
+                        const bitIndex = 7 - (i % 8);
+                        if (bit) {
+                            imageData[byteIndex] |= (1 << bitIndex);
+                        }
+                    }
+                    bytesPerPixel = 0.125;
+                    pixelFormat = 'MONOCHROME (1bpp)';
+                    break;
+            }
+            
+            const timestamp = new Date().toLocaleString('it-IT');
+            const arrayName = `img_${img.width}x${img.height}`;
+            
+            let output = `// ============================================================\n`;
+            output += `//  Immagine: ${img.width}x${img.height} pixel\n`;
+            output += `//  Formato: ${pixelFormat}\n`;
+            output += `//  Dimensione: ${imageData.length} byte\n`;
+            output += `//  Generato il: ${timestamp}\n`;
+            output += `// ============================================================\n\n`;
+            output += `#include <stdint.h>\n\n`;
+            output += `const uint8_t ${arrayName}[] = {\n    `;
+            
+            for (let i = 0; i < imageData.length; i++) {
+                output += `0x${imageData[i].toString(16).padStart(2, '0')}`;
+                if (i < imageData.length - 1) {
+                    output += `, `;
+                }
+                if ((i + 1) % 12 === 0 && i < imageData.length - 1) {
+                    output += `\n    `;
+                }
+            }
+            
+            output += `\n};\n\n`;
+            output += `// Costanti utili per il display\n`;
+            output += `#define ${arrayName.toUpperCase()}_WIDTH   ${img.width}\n`;
+            output += `#define ${arrayName.toUpperCase()}_HEIGHT  ${img.height}\n`;
+            output += `#define ${arrayName.toUpperCase()}_SIZE    ${imageData.length}\n`;
+            
+            if (format === 'monochrome') {
+                output += `#define ${arrayName.toUpperCase()}_BPP     1\n`;
+            } else if (format === 'grayscale') {
+                output += `#define ${arrayName.toUpperCase()}_BPP     8\n`;
+            } else if (format === 'rgb') {
+                output += `#define ${arrayName.toUpperCase()}_BPP     24\n`;
+            } else {
+                output += `#define ${arrayName.toUpperCase()}_BPP     32\n`;
+            }
+            
+            return output;
+        }
+        
+        copyBtn.addEventListener('click', () => {
+            const code = outputCode.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copiato!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
